@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>กระเป๋ารอบบิล</title>
 <meta name="theme-color" content="#1d4ed8">
@@ -20,7 +20,7 @@
 @font-face{font-family:Kanit;font-style:normal;font-weight:600;font-display:swap;src:url(kanit-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Kanit;font-style:normal;font-weight:700;font-display:swap;src:url(kanit-thai-700-normal.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:Kanit;font-style:normal;font-weight:700;font-display:swap;src:url(kanit-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-#datacard .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#datacard button{flex:1;min-width:130px;min-height:44px}#lock{position:fixed;inset:0;z-index:999;background:#f4f6fb;overflow:auto;display:flex;padding:24px 16px}#lock[hidden]{display:none}#lock form{margin:auto;width:100%;max-width:400px}#lock label{display:block;margin-top:10px}#lock input{width:100%;box-sizing:border-box;font-size:16px}#lock button{width:100%;min-height:46px;margin-top:10px}
+#datacard .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#datacard button{flex:1;min-width:130px;min-height:44px}#lock{position:fixed;inset:0;z-index:999;background:#f4f6fb;overflow:auto;display:flex;padding:24px 16px}#lock[hidden]{display:none}#lock form{margin:auto;width:100%;max-width:400px}#lock input[type=url],#lock input[type=email],#lock input[type=text],#lock input[type=password]{min-height:46px}#datacard [hidden]{display:none}#lock label{display:block;margin-top:10px}#lock input{width:100%;box-sizing:border-box;font-size:16px}#lock button{width:100%;min-height:46px;margin-top:10px}
 </style>
 <style>
 :root{color-scheme:light;--bg:#f2f2f7;--panel:#fff;--ink:#000;--mute:#6c6c70;--line:#e3e3e8;--fill:#eeeef0;--acc:#007aff;--on:#fff;--in:#248a3d;--out:#d70015;--warn:#b25000}
@@ -224,7 +224,7 @@ dialog{border-radius:18px 18px 0 0}
 <div id="banner"></div>
 <div id="view"><div class="box mute">กำลังโหลดข้อมูล…</div></div>
 
-<section class="box" id="datacard" hidden><b>💾 ข้อมูลของคุณ</b><p class="mute">เข้ารหัสและเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหาย</p><p class="mute" id="bknote"></p><div class="btns"><button type="button" id="bk">📤 สำรองข้อมูล</button><button type="button" id="rs">📥 กู้คืนจากไฟล์</button><button type="button" id="lk">🔒 ล็อกแอป</button><button type="button" id="cp">🔑 เปลี่ยนรหัสผ่าน</button></div><input type="file" id="rsfile" accept=".json,application/json" hidden></section></main>
+<section class="box" id="datacard" hidden><b>💾 ข้อมูลของคุณ</b><p class="mute">เข้ารหัสและเก็บในเครื่องนี้ ถ้าไม่ได้เชื่อมคลาวด์หรือสำรองไว้ ข้อมูลอาจหายเมื่อล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง</p><p class="mute" id="bknote"></p><div class="btns"><button type="button" id="bk">📤 สำรองข้อมูล</button><button type="button" id="rs">📥 กู้คืนจากไฟล์</button><button type="button" id="lk">🔒 ล็อกแอป</button><button type="button" id="cp">🔑 เปลี่ยนรหัสผ่าน</button></div><hr><b>☁️ ซิงก์กับ Supabase</b><p class="mute" id="symsg" role="status"></p><div class="btns"><button type="button" id="sycfg">☁️ เชื่อมต่อ</button><button type="button" id="syon">🔄 ซิงก์ตอนนี้</button><button type="button" id="syoff">ยกเลิกการเชื่อมต่อ</button></div><input type="file" id="rsfile" accept=".json,application/json" hidden></section></main>
 <nav id="nav"></nav>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
@@ -323,11 +323,11 @@ const change=(l,id,v)=>queue(async()=>{const raw=localStorage.getItem(KEY);
   if(!raw||envelope(raw).enc?.salt!==b64(salt)){location.reload();return}
   const o={...S[l]};if(v===null)delete o[id];else o[id]=v;const next={...S,[l]:o};
   try{localStorage.setItem(KEY,await seal(next,key,salt,iter))}catch(e){throw{code:'quota_exceeded'}}
-  S=next;render()});
+  S=next;render();dirty()});
 
 /* ---- lock screen ---- */
 function screen(title,text,fields,ok,extra){const el=$('#lock');el.hidden=false;for(const s of ['main','nav','header'])document.querySelector(s)?.setAttribute('inert','');
-  el.innerHTML='<form class="box" novalidate><h2>'+title+'</h2><p class="mute">'+text+'</p>'+fields.map(([n,label,ac])=>'<label>'+label+'<input type="password" name="'+n+'" autocomplete="'+ac+'" autocapitalize="off" spellcheck="false"></label>').join('')
+  el.innerHTML='<form class="box" novalidate><h2>'+title+'</h2><p class="mute">'+text+'</p>'+fields.map(([n,label,ac,type])=>'<label>'+label+'<input type="'+(type||'password')+'" name="'+n+'" autocomplete="'+ac+'" autocapitalize="off" spellcheck="false"></label>').join('')
     +'<p class="warn" role="alert" id="lockerr"></p><button type="submit" class="pri">'+ok+'</button>'+(extra||[]).map(([id,label])=>'<button type="button" class="link" id="'+id+'">'+label+'</button>').join('')+'</form>';
   const f=el.querySelector('form');f.querySelector('input')?.focus();return f}
 function closeScreen(){$('#lock').hidden=true;$('#lock').innerHTML='';for(const s of ['main','nav','header'])document.querySelector(s)?.removeAttribute('inert')}
@@ -336,7 +336,7 @@ const newPwFields=[['pw','รหัสผ่านใหม่ (อย่าง�
 const badNew=f=>{const a=f.elements.pw.value;return a.length<MINLEN?'รหัสผ่านต้องยาวอย่างน้อย '+MINLEN+' ตัว':a!==f.elements.pw2.value?'รหัสผ่านสองช่องไม่ตรงกัน':''};
 async function usePassword(pw,data){const s=crypto.getRandomValues(new Uint8Array(16)),k=await derive(pw,s,ITER);
   localStorage.setItem(KEY,await seal(data,k,s,ITER));key=k;salt=s;iter=ITER;S=data}
-function open_(){closeScreen();store={set:(l,id,v)=>change(l,id,v),del:(l,id)=>change(l,id,null)};navigator.storage?.persist?.().catch(()=>{});ready()}
+function open_(){closeScreen();store={set:(l,id,v)=>change(l,id,v),del:(l,id)=>change(l,id,null)};navigator.storage?.persist?.().catch(()=>{});ready();setSync('');sync()}
 function setupScreen(data){const f=screen('🔒 ตั้งรหัสผ่าน','ใช้เข้ารหัสข้อมูลในเครื่องนี้และไฟล์สำรอง <b>ถ้าลืมรหัส จะกู้ข้อมูลไม่ได้</b>',newPwFields,'ตั้งรหัสและเข้าใช้งาน',[['lrestore','📥 มีไฟล์สำรองอยู่แล้ว']]);
   f.onsubmit=async e=>{e.preventDefault();const bad=badNew(f);if(bad){$('#lockerr').textContent=bad;return}busy(f,true);
     try{await usePassword(f.elements.pw.value,data);open_()}catch(x){busy(f,false);$('#lockerr').textContent='ตั้งรหัสไม่สำเร็จ ลองอีกครั้ง'}};
@@ -345,12 +345,12 @@ function unlockScreen(e){const f=screen('🔒 กระเป๋ารอบบ�
   f.onsubmit=async ev=>{ev.preventDefault();busy(f,true);
     try{const s=unb64(e.salt),k=await derive(f.elements.pw.value,s,e.iter);S=await unseal(e,k);key=k;salt=s;iter=e.iter;open_()}
     catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านไม่ถูกต้อง';f.elements.pw.select()}};
-  $('#forgot').onclick=()=>{if(confirm('ไม่มีทางกู้รหัสผ่านได้\nลบข้อมูลทั้งหมดในเครื่องนี้แล้วเริ่มใหม่?')&&confirm('ยืนยันอีกครั้ง: ข้อมูลจะถูกลบถาวร')){localStorage.removeItem(KEY);localStorage.removeItem(BACKUP_KEY);location.reload()}}}
+  $('#forgot').onclick=()=>{if(confirm('ไม่มีทางกู้รหัสผ่านได้\nลบข้อมูลทั้งหมดในเครื่องนี้แล้วเริ่มใหม่?')&&confirm('ยืนยันอีกครั้ง: ข้อมูลจะถูกลบถาวร')){localStorage.removeItem(KEY);localStorage.removeItem(BACKUP_KEY);unlink();location.reload()}}}
 function changeScreen(){const f=screen('🔑 เปลี่ยนรหัสผ่าน','ไฟล์สำรองเก่ายังต้องใช้รหัสเดิม ควรสำรองใหม่หลังเปลี่ยน',[['old','รหัสผ่านเดิม','current-password'],...newPwFields],'เปลี่ยนรหัส',[['lcancel','ยกเลิก']]);
   $('#lcancel').onclick=closeScreen;
   f.onsubmit=async e=>{e.preventDefault();const bad=badNew(f);if(bad){$('#lockerr').textContent=bad;return}busy(f,true);
     try{await unseal(envelope(localStorage.getItem(KEY)).enc,await derive(f.elements.old.value,salt,iter))}catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านเดิมไม่ถูกต้อง';return}
-    try{await queue(()=>usePassword(f.elements.pw.value,S));localStorage.removeItem(BACKUP_KEY);closeScreen();backupNote();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(x){busy(f,false);$('#lockerr').textContent='เปลี่ยนรหัสไม่สำเร็จ'}}}
+    try{await queue(async()=>{const c=linked()?await loadCfg():null;await usePassword(f.elements.pw.value,S);if(c)await saveCfg(c)});dirty();localStorage.removeItem(BACKUP_KEY);closeScreen();backupNote();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(x){busy(f,false);$('#lockerr').textContent='เปลี่ยนรหัสไม่สำเร็จ'}}}
 
 async function init(){
   try{localStorage.setItem('krobbin.test','1');localStorage.removeItem('krobbin.test')}
@@ -378,7 +378,7 @@ async function restore(file){let d;try{d=envelope(await file.text())}catch(e){to
   const apply=async data=>{ /* keeps the current password; a first-time restore sets one */
     if(!key){setupScreen(data);$('#lockerr').textContent=counts(data)+' · ตั้งรหัสผ่านเพื่อนำเข้า';return}
     if(!confirm('แทนที่ข้อมูลในเครื่องนี้ด้วยไฟล์สำรอง?\n'+counts(data)+'\nข้อมูลปัจจุบันจะถูกลบ')){closeScreen();return}
-    try{await queue(async()=>{localStorage.setItem(KEY,await seal(data,key,salt,iter));S=data});closeScreen();render();toast('กู้คืนข้อมูลแล้ว')}catch(e){toast('กู้คืนไม่สำเร็จ')}};
+    try{await queue(async()=>{localStorage.setItem(KEY,await seal(data,key,salt,iter));S=data});dirty();closeScreen();render();toast('กู้คืนข้อมูลแล้ว')}catch(e){toast('กู้คืนไม่สำเร็จ')}};
   if(d.data){apply(d.data);return}
   const first=!key,f=screen('📥 กู้คืนจากไฟล์','ใส่รหัสผ่านของไฟล์สำรองนี้',[['pw','รหัสผ่านของไฟล์','current-password']],'เปิดไฟล์',[['lcancel','ยกเลิก']]);
   $('#lcancel').onclick=()=>first?location.reload():closeScreen();
@@ -386,6 +386,68 @@ async function restore(file){let d;try{d=envelope(await file.text())}catch(e){to
     try{data=await unseal(d.enc,await derive(pw,unb64(d.enc.salt),d.enc.iter))}catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านของไฟล์ไม่ถูกต้อง';return}
     if(first){if(!confirm(counts(data)+'\nนำเข้าและใช้รหัสผ่านนี้กับแอป?')){location.reload();return}try{await usePassword(pw,data);open_()}catch(x){busy(f,false);$('#lockerr').textContent='นำเข้าไม่สำเร็จ'}}
     else apply(data)}}
+/* ---- cloud sync (Supabase). Only the encrypted envelope leaves the device. ---- */
+const SKEY='krobbin.sync',STKEY='krobbin.syncstate';
+let rev=0,syncing=false,again=false,syncTimer=null,syncMsg='';
+const state=()=>{try{return JSON.parse(localStorage.getItem(STKEY))||{}}catch(e){return{}}};
+const setState=p=>localStorage.setItem(STKEY,JSON.stringify({...state(),...p}));
+const linked=()=>!!localStorage.getItem(SKEY);
+async function saveCfg(c){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(c)));localStorage.setItem(SKEY,JSON.stringify({iv:b64(iv),ct:b64(ct)}))}
+async function loadCfg(){const e=JSON.parse(localStorage.getItem(SKEY));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(e.iv)},key,unb64(e.ct))))}
+const unlink=()=>{localStorage.removeItem(SKEY);localStorage.removeItem(STKEY)};
+function setSync(m){syncMsg=m;const el=$('#symsg');if(el)el.textContent=m;const on=linked();$('#syon').hidden=!on;$('#syoff').hidden=!on;$('#sycfg').hidden=on;if(!on)$('#symsg').textContent='ยังไม่ได้เชื่อมต่อ'}
+function dirty(){rev++;if(!linked())return;setState({dirty:true});setSync('รอซิงก์…');clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
+const fail=(code,status)=>Object.assign(new Error(code),{code,status});
+async function call(c,path,opt={}){let r;
+  try{r=await fetch(c.url+path,{...opt,cache:'no-store',headers:{apikey:c.key,'Content-Type':'application/json',...(opt.token?{Authorization:'Bearer '+opt.token}:{}),...opt.headers},signal:AbortSignal.timeout(20000)})}catch(e){throw fail('network')}
+  const body=await r.json().catch(()=>null);if(!r.ok)throw fail(body?.code||body?.error_code||'http',r.status);return body}
+const session=r=>({access:r.access_token,refresh:r.refresh_token,until:Date.now()+(r.expires_in-60)*1000,uid:r.user.id});
+async function token(c){if(Date.now()<c.session.until)return c.session.access;
+  let r;try{r=await call(c,'/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:c.session.refresh})})}catch(e){if(e.status===400||e.status===401)throw fail('relogin');throw e}
+  c.session=session(r);await saveCfg(c);return c.session.access}
+const emptyData=d=>LISTS.every(l=>!Object.keys(d[l]).length);
+/* replace what is on this device with the cloud copy */
+function adopt(data,k,s,n,version){return queue(async()=>{const raw=await seal(data,k,s,n),c=linked()?await loadCfg():null;localStorage.setItem(KEY,raw);key=k;salt=s;iter=n;S=data;if(c)await saveCfg(c);setState({base:version,dirty:false,at:Date.now()});render()})}
+function askCloudPassword(e){return new Promise(res=>{const f=screen('☁️ รหัสผ่านของข้อมูลบนคลาวด์','ข้อมูลบนคลาวด์เข้ารหัสด้วยรหัสผ่านอีกชุด ใส่รหัสที่ใช้ในเครื่องต้นทาง หลังจากนี้เครื่องนี้จะใช้รหัสนั้น',[['pw','รหัสผ่านของข้อมูลบนคลาวด์','current-password']],'เปิดข้อมูล',[['lcancel','ไว้ทีหลัง']]);
+  $('#lcancel').onclick=()=>{closeScreen();res(null)};
+  f.onsubmit=async ev=>{ev.preventDefault();busy(f,true);try{const s=unb64(e.salt),k=await derive(f.elements.pw.value,s,e.iter),data=await unseal(e,k);closeScreen();res({data,k,s,n:e.iter})}catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านไม่ถูกต้อง'}}})}
+function askWhich(when){return new Promise(res=>{const f=screen('⚠️ ข้อมูลสองที่ไม่ตรงกัน','เครื่องนี้และคลาวด์ (แก้ล่าสุด '+new Date(when).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+') มีการเปลี่ยนแปลงต่างกัน เลือกเก็บชุดเดียว อีกชุดจะถูกเขียนทับ',[],'ใช้ข้อมูลบนคลาวด์',[['lmine','ใช้ข้อมูลในเครื่องนี้'],['lsave','📤 สำรองข้อมูลในเครื่องก่อน'],['lcancel','ไว้ทีหลัง']]);
+  const done=v=>{closeScreen();res(v)};f.onsubmit=e=>{e.preventDefault();done('cloud')};$('#lmine').onclick=()=>done('mine');$('#lsave').onclick=backup;$('#lcancel').onclick=()=>done(null)})}
+async function syncOnce(){const c=await loadCfg(),t=await token(c),row=(await call(c,'/rest/v1/app_data?select=payload,version,updated_at&user_id=eq.'+c.session.uid,{token:t}))[0],st=state(),start=rev;
+  const push=async version=>{const payload=JSON.parse(localStorage.getItem(KEY)),at=rev;let out;
+    if(version==null)out=await call(c,'/rest/v1/app_data',{method:'POST',token:t,headers:{Prefer:'return=representation'},body:JSON.stringify({payload})});
+    else out=await call(c,'/rest/v1/app_data?user_id=eq.'+c.session.uid+'&version=eq.'+version,{method:'PATCH',token:t,headers:{Prefer:'return=representation'},body:JSON.stringify({payload,version:version+1,updated_at:new Date().toISOString()})});
+    if(!out.length){again=true;return false}   /* someone else wrote first: read again */
+    setState({base:out[0].version,dirty:rev!==at,at:Date.now()});if(rev!==at)again=true;return true};
+  if(!row)return push(null);
+  if(row.version===st.base)return st.dirty?push(st.base):(setState({at:Date.now()}),true);
+  const mine=st.base==null?!emptyData(S):!!st.dirty;
+  if(mine){const pick=await askWhich(row.updated_at);if(!pick)return false;if(pick==='mine')return push(row.version)}
+  const e=envelope(JSON.stringify(row.payload)).enc;if(!e)throw fail('format');
+  let got;if(e.salt===b64(salt))got={data:await unseal(e,key),k:key,s:salt,n:iter};else got=await askCloudPassword(e);
+  if(!got)return false;if(rev!==start){again=true;return false}
+  await adopt(got.data,got.k,got.s,got.n,row.version);return true}
+const why=e=>e.code==='network'?'ต่อคลาวด์ไม่ได้ (ออฟไลน์ หรือโปรเจกต์ถูกพัก) จะลองใหม่ภายหลัง':e.code==='relogin'||e.status===401?'หมดอายุการล็อกอิน กดยกเลิกการเชื่อมต่อ แล้วเชื่อมใหม่'
+  :e.status===404||e.code==='PGRST205'||e.code==='42P01'?'ไม่พบตาราง app_data ตรวจว่ารัน SQL แล้ว':e.status===403||e.code==='42501'?'ไม่มีสิทธิ์เข้าตาราง ตรวจคำสั่ง SQL':'ซิงก์ไม่สำเร็จ ('+(e.status||e.code||'error')+')';
+async function sync(){if(!key||!linked())return;if(syncing){again=true;return}if(!$('#lock').hidden)return;syncing=true;setSync('กำลังซิงก์…');
+  try{let ok,n=0;do{again=false;await chain;ok=await syncOnce()}while(again&&++n<4);
+    setSync(ok&&!state().dirty?'ซิงก์แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'ยังไม่ได้ซิงก์')}
+  catch(e){setSync(why(e))}finally{syncing=false}}
+function cleanUrl(v){const m=/^(https:\/\/[a-z0-9-]+\.supabase\.co)(\/rest\/v1)?\/?$/i.exec(v.trim());return m?m[1].toLowerCase():null}
+function keyProblem(k){if(k.startsWith('sb_publishable_'))return'';if(k.startsWith('sb_secret_'))return'นี่คือ secret key ห้ามใช้ในแอป ให้ใช้ publishable key';
+  try{const role=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role;if(role==='anon')return'';if(role==='service_role')return'นี่คือ service_role key ห้ามใช้ในแอป'}catch(e){}return'คีย์ไม่ถูกต้อง ต้องขึ้นต้นด้วย sb_publishable_'}
+function connectScreen(){const f=screen('☁️ เชื่อมต่อ Supabase','ข้อมูลจะถูกเข้ารหัสก่อนส่งขึ้นคลาวด์',[['url','Project URL','off','url'],['pkey','Publishable key','off','text'],['email','อีเมลผู้ใช้ Supabase','username','email'],['spw','รหัสผ่านผู้ใช้ Supabase (ไม่ใช่รหัสของแอป)','current-password']],'เชื่อมต่อ',[['lcancel','ยกเลิก']]);
+  $('#lcancel').onclick=closeScreen;
+  f.onsubmit=async ev=>{ev.preventDefault();const v=n=>f.elements[n].value,err=m=>{busy(f,false);$('#lockerr').textContent=m};
+    const url=cleanUrl(v('url')),k=v('pkey').trim();busy(f,true);
+    if(!url)return err('Project URL ต้องเป็นแบบ https://xxxx.supabase.co');const bad=keyProblem(k);if(bad)return err(bad);
+    const c={url,key:k};
+    try{c.session=session(await call(c,'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:v('email').trim(),password:v('spw')})}));
+      await call(c,'/rest/v1/app_data?select=version&limit=1',{token:c.session.access})}
+    catch(e){return err(e.status===400?'อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือผู้ใช้ยังไม่ได้ยืนยัน':e.status===401?'คีย์หรือการล็อกอินไม่ถูกต้อง':why(e))}
+    unlink();await saveCfg(c);closeScreen();setSync('เชื่อมต่อแล้ว');sync()}}
+function disconnect(){if(!confirm('ยกเลิกการเชื่อมต่อเครื่องนี้?\nข้อมูลในเครื่องและบนคลาวด์ยังอยู่'))return;unlink();setSync('')}
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 function banner(m){$('#banner').innerHTML=m?'<div class="note">'+esc(m)+'</div>':''}
 function ready(){render()}
 function showData(){const c=$('#datacard');c.hidden=tab!=='home';if(!c.hidden)backupNote()}
@@ -628,7 +690,7 @@ v.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy
 $('#buddy').onclick=()=>{if(!store)return;tip++;buddy();const f=$('#face');f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop')};
 $('#file').onchange=e=>{const f=e.target.files[0];if(f&&ai)scan(f)};
 const draw=render;render=function(){draw.apply(this,arguments);showData()};
-$('#bk').onclick=backup;$('#rs').onclick=pickRestore;$('#lk').onclick=()=>location.reload();$('#cp').onclick=changeScreen;$('#rsfile').onchange=e=>{const f=e.target.files[0];f&&restore(f)};
+$('#bk').onclick=backup;$('#rs').onclick=pickRestore;$('#lk').onclick=()=>location.reload();$('#cp').onclick=changeScreen;$('#sycfg').onclick=connectScreen;$('#syon').onclick=sync;$('#syoff').onclick=disconnect;$('#rsfile').onchange=e=>{const f=e.target.files[0];f&&restore(f)};
 init();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
