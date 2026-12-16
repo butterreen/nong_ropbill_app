@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>กระเป๋ารอบบิล</title>
 <meta name="theme-color" content="#1d4ed8">
@@ -19,7 +20,7 @@
 @font-face{font-family:Kanit;font-style:normal;font-weight:600;font-display:swap;src:url(kanit-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Kanit;font-style:normal;font-weight:700;font-display:swap;src:url(kanit-thai-700-normal.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:Kanit;font-style:normal;font-weight:700;font-display:swap;src:url(kanit-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-#datacard .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#datacard button{flex:1;min-width:130px;min-height:44px}
+#datacard .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#datacard button{flex:1;min-width:130px;min-height:44px}#lock{position:fixed;inset:0;z-index:999;background:#f4f6fb;overflow:auto;display:flex;padding:24px 16px}#lock[hidden]{display:none}#lock form{margin:auto;width:100%;max-width:400px}#lock label{display:block;margin-top:10px}#lock input{width:100%;box-sizing:border-box;font-size:16px}#lock button{width:100%;min-height:46px;margin-top:10px}
 </style>
 <style>
 :root{color-scheme:light;--bg:#f2f2f7;--panel:#fff;--ink:#000;--mute:#6c6c70;--line:#e3e3e8;--fill:#eeeef0;--acc:#007aff;--on:#fff;--in:#248a3d;--out:#d70015;--warn:#b25000}
@@ -217,12 +218,13 @@ dialog{border-radius:18px 18px 0 0}
 </style>
 </head>
 <body>
+<div id="lock" hidden></div>
 <main>
 <header><button id="buddy" type="button" hidden><span id="face"></span><span class="bubble"><b>น้องรอบบิล</b><span id="say" aria-live="polite"></span></span></button><h1 id="title">ภาพรวม</h1><div class="month"><button id="prev" aria-label="เดือนก่อน">‹</button><b id="mlabel"></b><button id="next" aria-label="เดือนถัดไป">›</button></div></header>
 <div id="banner"></div>
 <div id="view"><div class="box mute">กำลังโหลดข้อมูล…</div></div>
 
-<section class="box" id="datacard" hidden><b>💾 ข้อมูลของคุณ</b><p class="mute">เก็บอยู่ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหาย</p><p class="mute" id="bknote"></p><div class="btns"><button type="button" id="bk">📤 สำรองข้อมูล</button><button type="button" id="rs">📥 กู้คืนจากไฟล์</button></div><input type="file" id="rsfile" accept=".json,application/json" hidden></section></main>
+<section class="box" id="datacard" hidden><b>💾 ข้อมูลของคุณ</b><p class="mute">เข้ารหัสและเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหาย</p><p class="mute" id="bknote"></p><div class="btns"><button type="button" id="bk">📤 สำรองข้อมูล</button><button type="button" id="rs">📥 กู้คืนจากไฟล์</button><button type="button" id="lk">🔒 ล็อกแอป</button><button type="button" id="cp">🔑 เปลี่ยนรหัสผ่าน</button></div><input type="file" id="rsfile" accept=".json,application/json" hidden></section></main>
 <nav id="nav"></nav>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
@@ -297,37 +299,93 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 async function save(l,id,v){try{await (v===null?store.del(l,id):store.set(l,id,v))}catch(e){toast(e&&e.code==='quota_exceeded'?'พื้นที่บันทึกเต็ม กรุณาลบรายการเก่า':'บันทึกไม่สำเร็จ ลองอีกครั้ง')}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const KEY='krobbin.data.v1',BACKUP_KEY='krobbin.backupAt',LISTS=['cards','tx','paid','conf'];
+const KEY='krobbin.data.v1',BACKUP_KEY='krobbin.backupAt',LISTS=['cards','tx','paid','conf'],ITER=600000,MINLEN=8;
 const blank=()=>({cards:{},tx:{},paid:{},conf:{}});
-function clean(raw){const d=JSON.parse(raw,(k,v)=>typeof v==='string'?v.replace(/[<>]/g,''):v),src=d&&d.data,o=blank(),obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-  if(!d||d.app!=='krobbin'||!obj(src))throw new Error('format');
-  for(const l of LISTS){if(!obj(src[l]))throw new Error('format');for(const [id,v] of Object.entries(src[l])){if(!/^[\w-]{1,120}$/.test(id)||id==='__proto__'||!obj(v))throw new Error('format');o[l][id]=v}}
+let key=null,salt=null,iter=ITER,chain=Promise.resolve(),hiddenAt=0;
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const parse=raw=>JSON.parse(raw,(k,v)=>typeof v==='string'?v.replace(/[<>]/g,''):v);
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+function check(src){const o=blank();if(!isObj(src))throw new Error('format');
+  for(const l of LISTS){if(!isObj(src[l]))throw new Error('format');for(const [id,v] of Object.entries(src[l])){if(!/^[\w-]{1,120}$/.test(id)||id==='__proto__'||!isObj(v))throw new Error('format');o[l][id]=v}}
   return o}
-const pack=data=>JSON.stringify({app:'krobbin',v:1,at:new Date().toISOString(),data});
-const load=()=>{const raw=localStorage.getItem(KEY);return raw?clean(raw):blank()};
-/* write first, then update the screen, so a failed save never looks saved */
-function commit(next){try{localStorage.setItem(KEY,pack(next))}catch(e){throw{code:'quota_exceeded'}}S=next;render()}
+/* a file or stored value: either {enc} (locked) or {data} (old, unencrypted) */
+function envelope(raw){const d=JSON.parse(raw);if(!d||d.app!=='krobbin')throw new Error('format');
+  if(d.enc){const e=d.enc;if(![e.salt,e.iv,e.ct].every(x=>typeof x==='string')||!(e.iter>=100000&&e.iter<=2000000))throw new Error('format');return{enc:e}}
+  return{data:check(parse(raw).data)}}
+async function derive(pw,s,n){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:n},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(data,k,s,n){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(data)));
+  return JSON.stringify({app:'krobbin',v:2,at:new Date().toISOString(),enc:{salt:b64(s),iv:b64(iv),ct:b64(ct),iter:n}})}
+const unseal=async(e,k)=>check(parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(e.iv)},k,unb64(e.ct)))));
+/* one write at a time; the screen changes only after the write succeeds */
+const queue=f=>{const p=chain.then(f);chain=p.catch(()=>{});return p};
+const change=(l,id,v)=>queue(async()=>{const raw=localStorage.getItem(KEY);
+  if(!raw||envelope(raw).enc?.salt!==b64(salt)){location.reload();return}
+  const o={...S[l]};if(v===null)delete o[id];else o[id]=v;const next={...S,[l]:o};
+  try{localStorage.setItem(KEY,await seal(next,key,salt,iter))}catch(e){throw{code:'quota_exceeded'}}
+  S=next;render()});
+
+/* ---- lock screen ---- */
+function screen(title,text,fields,ok,extra){const el=$('#lock');el.hidden=false;for(const s of ['main','nav','header'])document.querySelector(s)?.setAttribute('inert','');
+  el.innerHTML='<form class="box" novalidate><h2>'+title+'</h2><p class="mute">'+text+'</p>'+fields.map(([n,label,ac])=>'<label>'+label+'<input type="password" name="'+n+'" autocomplete="'+ac+'" autocapitalize="off" spellcheck="false"></label>').join('')
+    +'<p class="warn" role="alert" id="lockerr"></p><button type="submit" class="pri">'+ok+'</button>'+(extra||[]).map(([id,label])=>'<button type="button" class="link" id="'+id+'">'+label+'</button>').join('')+'</form>';
+  const f=el.querySelector('form');f.querySelector('input')?.focus();return f}
+function closeScreen(){$('#lock').hidden=true;$('#lock').innerHTML='';for(const s of ['main','nav','header'])document.querySelector(s)?.removeAttribute('inert')}
+function busy(f,on){const b=f.querySelector('[type=submit]');b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent='กำลังทำงาน…'}else b.textContent=b.dataset.t}
+const newPwFields=[['pw','รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)','new-password'],['pw2','พิมพ์รหัสผ่านอีกครั้ง','new-password']];
+const badNew=f=>{const a=f.elements.pw.value;return a.length<MINLEN?'รหัสผ่านต้องยาวอย่างน้อย '+MINLEN+' ตัว':a!==f.elements.pw2.value?'รหัสผ่านสองช่องไม่ตรงกัน':''};
+async function usePassword(pw,data){const s=crypto.getRandomValues(new Uint8Array(16)),k=await derive(pw,s,ITER);
+  localStorage.setItem(KEY,await seal(data,k,s,ITER));key=k;salt=s;iter=ITER;S=data}
+function open_(){closeScreen();store={set:(l,id,v)=>change(l,id,v),del:(l,id)=>change(l,id,null)};navigator.storage?.persist?.().catch(()=>{});ready()}
+function setupScreen(data){const f=screen('🔒 ตั้งรหัสผ่าน','ใช้เข้ารหัสข้อมูลในเครื่องนี้และไฟล์สำรอง <b>ถ้าลืมรหัส จะกู้ข้อมูลไม่ได้</b>',newPwFields,'ตั้งรหัสและเข้าใช้งาน',[['lrestore','📥 มีไฟล์สำรองอยู่แล้ว']]);
+  f.onsubmit=async e=>{e.preventDefault();const bad=badNew(f);if(bad){$('#lockerr').textContent=bad;return}busy(f,true);
+    try{await usePassword(f.elements.pw.value,data);open_()}catch(x){busy(f,false);$('#lockerr').textContent='ตั้งรหัสไม่สำเร็จ ลองอีกครั้ง'}};
+  $('#lrestore').onclick=pickRestore}
+function unlockScreen(e){const f=screen('🔒 กระเป๋ารอบบิล','ใส่รหัสผ่านเพื่อดูข้อมูล',[['pw','รหัสผ่าน','current-password']],'ปลดล็อก',[['forgot','ลืมรหัสผ่าน']]);
+  f.onsubmit=async ev=>{ev.preventDefault();busy(f,true);
+    try{const s=unb64(e.salt),k=await derive(f.elements.pw.value,s,e.iter);S=await unseal(e,k);key=k;salt=s;iter=e.iter;open_()}
+    catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านไม่ถูกต้อง';f.elements.pw.select()}};
+  $('#forgot').onclick=()=>{if(confirm('ไม่มีทางกู้รหัสผ่านได้\nลบข้อมูลทั้งหมดในเครื่องนี้แล้วเริ่มใหม่?')&&confirm('ยืนยันอีกครั้ง: ข้อมูลจะถูกลบถาวร')){localStorage.removeItem(KEY);localStorage.removeItem(BACKUP_KEY);location.reload()}}}
+function changeScreen(){const f=screen('🔑 เปลี่ยนรหัสผ่าน','ไฟล์สำรองเก่ายังต้องใช้รหัสเดิม ควรสำรองใหม่หลังเปลี่ยน',[['old','รหัสผ่านเดิม','current-password'],...newPwFields],'เปลี่ยนรหัส',[['lcancel','ยกเลิก']]);
+  $('#lcancel').onclick=closeScreen;
+  f.onsubmit=async e=>{e.preventDefault();const bad=badNew(f);if(bad){$('#lockerr').textContent=bad;return}busy(f,true);
+    try{await unseal(envelope(localStorage.getItem(KEY)).enc,await derive(f.elements.old.value,salt,iter))}catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านเดิมไม่ถูกต้อง';return}
+    try{await queue(()=>usePassword(f.elements.pw.value,S));localStorage.removeItem(BACKUP_KEY);closeScreen();backupNote();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(x){busy(f,false);$('#lockerr').textContent='เปลี่ยนรหัสไม่สำเร็จ'}}}
+
 async function init(){
   try{localStorage.setItem('krobbin.test','1');localStorage.removeItem('krobbin.test')}
   catch(e){store=memStore();banner('เบราว์เซอร์นี้ไม่ยอมให้บันทึกข้อมูล (อาจเป็นโหมดส่วนตัว) ข้อมูลจะหายเมื่อปิดหน้า');ready();return}
-  try{S=load()}catch(e){banner('อ่านข้อมูลที่บันทึกไว้ไม่ได้ แอปจะไม่เขียนทับ กรุณากู้คืนจากไฟล์สำรอง');$('#datacard').hidden=false;return}
-  store={async set(l,id,v){const cur=load();commit({...cur,[l]:{...cur[l],[id]:v}})},async del(l,id){const cur=load(),o={...cur[l]};delete o[id];commit({...cur,[l]:o})}};
-  navigator.storage?.persist?.().catch(()=>{});
-  ready()}
-addEventListener('storage',e=>{if(e.key===KEY&&store){try{S=load();render()}catch(x){}}});
+  if(!window.crypto?.subtle){banner('เปิดผ่านลิงก์ https เท่านั้น เพื่อให้เข้ารหัสข้อมูลได้');return}
+  const raw=localStorage.getItem(KEY);
+  if(!raw){setupScreen(blank());return}
+  let d;try{d=envelope(raw)}catch(e){banner('อ่านข้อมูลที่บันทึกไว้ไม่ได้ แอปจะไม่เขียนทับ');return}
+  d.enc?unlockScreen(d.enc):setupScreen(d.data)}
+/* lock again after 2 minutes away, or when another tab changes the password */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(key&&hiddenAt&&Date.now()-hiddenAt>120000)location.reload()});
+addEventListener('storage',e=>{if(e.key!==KEY||!key)return;queue(async()=>{try{const d=envelope(localStorage.getItem(KEY));if(d.enc.salt!==b64(salt))throw 0;S=await unseal(d.enc,key);render()}catch(x){location.reload()}})});
 
 /* ---- backup / restore ---- */
 function backupNote(){const at=+localStorage.getItem(BACKUP_KEY),days=at?Math.floor((Date.now()-at)/864e5):null;
   $('#bknote').textContent=!at?'ยังไม่เคยสำรองข้อมูล':days>30?'สำรองล่าสุด '+days+' วันก่อน ควรสำรองใหม่':'สำรองล่าสุด '+new Date(at).toLocaleDateString('th-TH',{dateStyle:'medium'})}
-async function backup(){const name='krobbin-backup-'+iso(new Date())+'.json',file=new File([pack(load())],name,{type:'application/json'});
+async function backup(){if(!key)return;await chain;const name='krobbin-backup-'+iso(new Date())+'.json',file=new File([localStorage.getItem(KEY)],name,{type:'application/json'});
   try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
     localStorage.setItem(BACKUP_KEY,Date.now());backupNote()}
   catch(e){if(e.name!=='AbortError')toast('สำรองข้อมูลไม่สำเร็จ')}}
-async function restore(file){let next;try{next=clean(await file.text())}catch(e){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป');return}
-  const n=o=>Object.keys(o).length;
-  if(!confirm('แทนที่ข้อมูลในเครื่องนี้ด้วยไฟล์สำรอง?\nในไฟล์มีบัตร '+n(next.cards)+' ใบ รายการ '+n(next.tx)+' รายการ\nข้อมูลปัจจุบันจะถูกลบ'))return;
-  try{localStorage.setItem(KEY,pack(next))}catch(e){toast('พื้นที่บันทึกเต็ม');return}location.reload()}
+const pickRestore=()=>{$('#rsfile').value='';$('#rsfile').click()};
+const counts=d=>'ในไฟล์มีบัตร '+Object.keys(d.cards).length+' ใบ รายการ '+Object.keys(d.tx).length+' รายการ';
+async function restore(file){let d;try{d=envelope(await file.text())}catch(e){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป');return}
+  const apply=async data=>{ /* keeps the current password; a first-time restore sets one */
+    if(!key){setupScreen(data);$('#lockerr').textContent=counts(data)+' · ตั้งรหัสผ่านเพื่อนำเข้า';return}
+    if(!confirm('แทนที่ข้อมูลในเครื่องนี้ด้วยไฟล์สำรอง?\n'+counts(data)+'\nข้อมูลปัจจุบันจะถูกลบ')){closeScreen();return}
+    try{await queue(async()=>{localStorage.setItem(KEY,await seal(data,key,salt,iter));S=data});closeScreen();render();toast('กู้คืนข้อมูลแล้ว')}catch(e){toast('กู้คืนไม่สำเร็จ')}};
+  if(d.data){apply(d.data);return}
+  const first=!key,f=screen('📥 กู้คืนจากไฟล์','ใส่รหัสผ่านของไฟล์สำรองนี้',[['pw','รหัสผ่านของไฟล์','current-password']],'เปิดไฟล์',[['lcancel','ยกเลิก']]);
+  $('#lcancel').onclick=()=>first?location.reload():closeScreen();
+  f.onsubmit=async e=>{e.preventDefault();busy(f,true);const pw=f.elements.pw.value;let data;
+    try{data=await unseal(d.enc,await derive(pw,unb64(d.enc.salt),d.enc.iter))}catch(x){busy(f,false);$('#lockerr').textContent='รหัสผ่านของไฟล์ไม่ถูกต้อง';return}
+    if(first){if(!confirm(counts(data)+'\nนำเข้าและใช้รหัสผ่านนี้กับแอป?')){location.reload();return}try{await usePassword(pw,data);open_()}catch(x){busy(f,false);$('#lockerr').textContent='นำเข้าไม่สำเร็จ'}}
+    else apply(data)}}
 function banner(m){$('#banner').innerHTML=m?'<div class="note">'+esc(m)+'</div>':''}
 function ready(){render()}
 function showData(){const c=$('#datacard');c.hidden=tab!=='home';if(!c.hidden)backupNote()}
@@ -570,7 +628,7 @@ v.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy
 $('#buddy').onclick=()=>{if(!store)return;tip++;buddy();const f=$('#face');f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop')};
 $('#file').onchange=e=>{const f=e.target.files[0];if(f&&ai)scan(f)};
 const draw=render;render=function(){draw.apply(this,arguments);showData()};
-$('#bk').onclick=backup;$('#rs').onclick=()=>{$('#rsfile').value='';$('#rsfile').click()};$('#rsfile').onchange=e=>{const f=e.target.files[0];f&&restore(f)};
+$('#bk').onclick=backup;$('#rs').onclick=pickRestore;$('#lk').onclick=()=>location.reload();$('#cp').onclick=changeScreen;$('#rsfile').onchange=e=>{const f=e.target.files[0];f&&restore(f)};
 init();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
